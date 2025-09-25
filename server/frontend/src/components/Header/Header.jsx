@@ -1,70 +1,180 @@
-import React from 'react';
-import "../assets/style.css";
-import "../assets/bootstrap.min.css";
+import React, { useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import "./Header.css";
 
 const Header = () => {
-    const logout = async (e) => {
-    e.preventDefault();
-    let logout_url = window.location.origin+"/djangoapp/logout";
-    const res = await fetch(logout_url, {
-      method: "GET",
-    });
-  
-    const json = await res.json();
-    if (json) {
-      let username = sessionStorage.getItem('username');
-      sessionStorage.removeItem('username');
-      window.location.href = window.location.origin;
-      window.location.reload();
-      alert("Logging out "+username+"...")
-    }
-    else {
-      alert("The user could not be logged out.")
-    }
-  };
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const location = useLocation();
     
-//The default home page items are the login details panel
-let home_page_items =  <div></div>
+    const logout = async (e) => {
+        e.preventDefault();
+        let logout_url = window.location.origin + "/djangoapp/logout";
+        const res = await fetch(logout_url, {
+            method: "GET",
+        });
+        
+        const json = await res.json();
+        if (json) {
+            let username = sessionStorage.getItem('username');
+            sessionStorage.removeItem('username');
+            window.location.href = window.location.origin;
+            window.location.reload();
+            alert("Logging out " + username + "...")
+        } else {
+            alert("The user could not be logged out.")
+        }
+    };
 
-//Gets the username in the current session
-let curr_user = sessionStorage.getItem('username')
+    const toggleMenu = () => {
+        setIsMenuOpen(!isMenuOpen);
+    };
 
-//If the user is logged in, show the username and logout option on home page
-if ( curr_user !== null &&  curr_user !== "") {
-    home_page_items = <div className="input_panel">
-      <text className='username'>{sessionStorage.getItem("username")}</text>
-    <a className="nav_item" href="/djangoapp/logout" onClick={logout}>Logout</a>
-  </div>
-}
+    const isActive = (path) => {
+        return location.pathname === path;
+    };
+
+    // Get the username in the current session
+    let curr_user = sessionStorage.getItem('username');
+
     return (
-        <div>
-          <nav class="navbar navbar-expand-lg navbar-light" style={{backgroundColor:"darkturquoise",height:"1in"}}>
-            <div class="container-fluid">
-              <h2 style={{paddingRight: "5%"}}>Dealerships</h2>
-              <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-              </button>
-              <div class="collapse navbar-collapse" id="navbarText">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                  <li class="nav-item">
-                    <a class="nav-link active" style={{fontSize: "larger"}} aria-current="page" href="/">Home</a>
-                  </li>
-                  <li class="nav-item">
-                    <a class="nav-link" style={{fontSize: "larger"}} href="/about">About Us</a>
-                  </li>
-                  <li class="nav-item">
-                    <a class="nav-link" style={{fontSize: "larger"}} href="/contact">Contact Us</a>
-                  </li>
-                </ul>
-                <span class="navbar-text">
-                  <div class="loginlink" id="loginlogout">
-                  {home_page_items}
-                  </div>
-                  </span>
-              </div>
-            </div>
-          </nav>
-        </div>
+        <header className="professional-header">
+            <nav className="professional-navbar">
+                <div className="navbar-container">
+                    {/* Brand Logo */}
+                    <div className="navbar-brand">
+                        <a href="/" className="header-brand">
+                            🚗 Dealerships
+                        </a>
+                    </div>
+
+                    {/* Desktop Navigation Links */}
+                    <div className="navbar-nav">
+                        <a 
+                            href="/" 
+                            className={`nav-link ${isActive('/') ? 'active' : ''}`}
+                        >
+                            Home
+                        </a>
+                        <a 
+                            href="/dealers" 
+                            className={`nav-link ${isActive('/dealers') ? 'active' : ''}`}
+                        >
+                            Dealerships
+                        </a>
+                        <a 
+                            href="/about" 
+                            className={`nav-link ${isActive('/about') ? 'active' : ''}`}
+                        >
+                            About Us
+                        </a>
+                        <a 
+                            href="/contact" 
+                            className={`nav-link ${isActive('/contact') ? 'active' : ''}`}
+                        >
+                            Contact Us
+                        </a>
+                    </div>
+
+                    {/* User Section */}
+                    <div className="navbar-user">
+                        {curr_user && curr_user !== "" ? (
+                            <>
+                                <span className="user-welcome">
+                                    Welcome, {curr_user}
+                                </span>
+                                <a 
+                                    href="/djangoapp/logout" 
+                                    onClick={logout}
+                                    className="auth-btn logout-btn"
+                                >
+                                    Logout
+                                </a>
+                            </>
+                        ) : (
+                            <>
+                                <a href="/login" className="auth-btn login-btn">
+                                    Login
+                                </a>
+                                <a href="/register" className="auth-btn register-btn">
+                                    Register
+                                </a>
+                            </>
+                        )}
+                    </div>
+
+                    {/* Mobile Menu Toggle */}
+                    <button 
+                        className="mobile-toggle"
+                        onClick={toggleMenu}
+                        aria-label="Toggle navigation"
+                    >
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                </div>
+
+                {/* Mobile Menu */}
+                {isMenuOpen && (
+                    <div className="mobile-menu">
+                        <a 
+                            href="/" 
+                            className={`mobile-nav-link ${isActive('/') ? 'active' : ''}`}
+                            onClick={() => setIsMenuOpen(false)}
+                        >
+                            Home
+                        </a>
+                        <a 
+                            href="/dealers" 
+                            className={`mobile-nav-link ${isActive('/dealers') ? 'active' : ''}`}
+                            onClick={() => setIsMenuOpen(false)}
+                        >
+                            Dealerships
+                        </a>
+                        <a 
+                            href="/about" 
+                            className={`mobile-nav-link ${isActive('/about') ? 'active' : ''}`}
+                            onClick={() => setIsMenuOpen(false)}
+                        >
+                            About Us
+                        </a>
+                        <a 
+                            href="/contact" 
+                            className={`mobile-nav-link ${isActive('/contact') ? 'active' : ''}`}
+                            onClick={() => setIsMenuOpen(false)}
+                        >
+                            Contact Us
+                        </a>
+                        
+                        <div className="mobile-user-section">
+                            {curr_user && curr_user !== "" ? (
+                                <>
+                                    <span className="mobile-user-welcome">
+                                        Welcome, {curr_user}
+                                    </span>
+                                    <a 
+                                        href="/djangoapp/logout" 
+                                        onClick={logout}
+                                        className="auth-btn logout-btn"
+                                    >
+                                        Logout
+                                    </a>
+                                </>
+                            ) : (
+                                <>
+                                    <a href="/login" className="auth-btn login-btn">
+                                        Login
+                                    </a>
+                                    <a href="/register" className="auth-btn register-btn">
+                                        Register
+                                    </a>
+                                </>
+                            )}
+                        </div>
+                    </div>
+                )}
+            </nav>
+        </header>
     )
 }
 

@@ -136,127 +136,51 @@ export default function PostReview() {
   };
 
   return (
-    <div>
+    <div className="post-review-page">
       <Header />
-      <div style={{ 
-        padding: "40px 20px",
-        maxWidth: "900px",
-        margin: "0 auto",
-        backgroundColor: "#f5f5f5",
-        minHeight: "100vh"
-      }}>
-        <div style={{
-          backgroundColor: "white",
-          borderRadius: "12px",
-          boxShadow: "0 8px 24px rgba(0,0,0,0.1)",
-          overflow: "hidden"
-        }}>
+      <div className="post-review-container">
+        <div className="review-form-card">
           {/* Header */}
-          <div style={{
-            background: "linear-gradient(135deg, #23e0e0 0%, #1ac6c6 100%)",
-            color: "white",
-            padding: "30px",
-            textAlign: "center"
-          }}>
-            <h1 style={{
-              margin: "0",
-              fontSize: "28px",
-              fontWeight: "600"
-            }}>
-              Write a Review
-            </h1>
-            <p style={{
-              margin: "10px 0 0 0",
-              fontSize: "18px",
-              opacity: "0.9"
-            }}>
-              {dealer ? dealer.full_name : "Loading dealer..."}
-            </p>
+          <div className="review-header">
+            <h1>Write a Review</h1>
+            <p>{dealer?.full_name || 'Selected Dealership'}</p>
           </div>
-
           {/* Form Content */}
-          <div style={{ padding: "40px" }}>
+          <div className="review-form-content">
             {/* Review Text Area */}
-            <div style={{ marginBottom: "30px" }}>
-              <label style={{ 
-                display: "block", 
-                marginBottom: "12px", 
-                fontSize: "16px",
-                fontWeight: "600",
-                color: "#333"
-              }}>
-                Your Review <span style={{ color: "#e74c3c" }}>*</span>
+            <div className="form-field">
+              <label className="form-label">
+                Your Review <span className="required">*</span>
               </label>
               <textarea
                 id="review"
+                className="form-textarea"
                 placeholder="Share your experience with this dealership. What did you like? What could be improved?"
                 required
                 value={review}
                 onChange={(e) => setReview(e.target.value)}
-                style={{
-                  width: "100%",
-                  minHeight: "140px",
-                  padding: "16px",
-                  border: "2px solid #e0e0e0",
-                  borderRadius: "8px",
-                  fontSize: "16px",
-                  resize: "vertical",
-                  fontFamily: "inherit",
-                  lineHeight: "1.5",
-                  boxSizing: "border-box"
-                }}
               />
             </div>
 
             {/* Vehicle Information Section */}
-            <div style={{ 
-              backgroundColor: "#f8f9fa", 
-              padding: "25px", 
-              borderRadius: "12px", 
-              marginBottom: "30px",
-              border: "1px solid #e9ecef"
-            }}>
-              <h3 style={{ 
-                margin: "0 0 20px 0", 
-                color: "#23e0e0", 
-                fontSize: "20px",
-                fontWeight: "600"
-              }}>
+            <div className="vehicle-info-section">
+              <h3 className="section-title">
                 🚗 Vehicle Information
               </h3>
               
-              <div style={{ 
-                display: "grid", 
-                gridTemplateColumns: "2fr 1fr", 
-                gap: "20px",
-                alignItems: "end"
-              }}>
+              <div className="vehicle-fields-grid">
                 {/* Car Make & Model */}
-                <div>
-                  <label style={{ 
-                    display: "block", 
-                    marginBottom: "8px", 
-                    fontSize: "14px",
-                    fontWeight: "600",
-                    color: "#555"
-                  }}>
-                    Car Make & Model <span style={{ color: "#e74c3c" }}>*</span>
+                <div className="form-field">
+                  <label className="form-label-small">
+                    Car Make & Model <span className="required">*</span>
                   </label>
                   <select
                     name="cars"
                     id="cars"
+                    className="form-select"
                     required
                     value={model}
                     onChange={(e) => setModel(e.target.value)}
-                    style={{
-                      width: "100%",
-                      padding: "12px 16px",
-                      border: "2px solid #e0e0e0",
-                      borderRadius: "8px",
-                      fontSize: "16px",
-                      backgroundColor: "white",
-                      boxSizing: "border-box"
-                    }}
                   >
                     <option value="" disabled hidden>
                       Choose Car Make and Model
@@ -273,115 +197,52 @@ export default function PostReview() {
                 </div>
 
                 {/* Car Year */}
-                <div>
-                  <label style={{ 
-                    display: "block", 
-                    marginBottom: "8px", 
-                    fontSize: "14px",
-                    fontWeight: "600",
-                    color: "#555"
-                  }}>
-                    Car Year <span style={{ color: "#e74c3c" }}>*</span>
+                <div className="form-field">
+                  <label className="form-label-small">
+                    Car Year <span className="required">*</span>
                   </label>
                   <input
                     type="number"
+                    className="form-input"
                     required
                     value={year}
                     onChange={(e) => setYear(e.target.value)}
                     max={new Date().getFullYear()}
                     min={2010}
                     placeholder="2023"
-                    style={{
-                      width: "100%",
-                      padding: "12px 16px",
-                      border: "2px solid #e0e0e0",
-                      borderRadius: "8px",
-                      fontSize: "16px",
-                      boxSizing: "border-box"
-                    }}
                   />
                 </div>
               </div>
             </div>
 
             {/* Purchase Information */}
-            <div style={{ marginBottom: "40px" }}>
-              <label style={{ 
-                display: "block", 
-                marginBottom: "8px", 
-                fontSize: "16px",
-                fontWeight: "600",
-                color: "#333"
-              }}>
-                📅 Purchase Date <span style={{ color: "#e74c3c" }}>*</span>
+            <div className="form-field">
+              <label className="form-label">
+                📅 Purchase Date <span className="required">*</span>
               </label>
               <input
                 type="date"
+                className="form-input date-input"
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                style={{
-                  padding: "12px 16px",
-                  border: "2px solid #e0e0e0",
-                  borderRadius: "8px",
-                  fontSize: "16px",
-                  width: "200px",
-                  boxSizing: "border-box"
-                }}
               />
             </div>
 
             {/* Submit Button */}
-            <div style={{ 
-              textAlign: "center", 
-              paddingTop: "20px",
-              borderTop: "1px solid #e9ecef"
-            }}>
+            <div className="submit-section">
               <button 
                 onClick={postreview} 
                 disabled={posting}
-                style={{
-                  backgroundColor: posting ? "#bbb" : "#23e0e0",
-                  color: "white",
-                  border: "none",
-                  padding: "16px 48px",
-                  fontSize: "18px",
-                  fontWeight: "600",
-                  borderRadius: "50px",
-                  cursor: posting ? "not-allowed" : "pointer",
-                  transition: "all 0.3s ease",
-                  boxShadow: posting ? "none" : "0 4px 12px rgba(35, 224, 224, 0.3)",
-                  transform: posting ? "none" : "translateY(0)",
-                  minWidth: "200px"
-                }}
-                onMouseOver={(e) => {
-                  if (!posting) {
-                    e.target.style.backgroundColor = "#1ac6c6";
-                    e.target.style.transform = "translateY(-2px)";
-                    e.target.style.boxShadow = "0 6px 16px rgba(35, 224, 224, 0.4)";
-                  }
-                }}
-                onMouseOut={(e) => {
-                  if (!posting) {
-                    e.target.style.backgroundColor = "#23e0e0";
-                    e.target.style.transform = "translateY(0)";
-                    e.target.style.boxShadow = "0 4px 12px rgba(35, 224, 224, 0.3)";
-                  }
-                }}
+                className={`submit-btn ${posting ? 'disabled' : ''}`}
               >
                 {posting ? "⏳ Posting Review..." : "✨ Post Review"}
               </button>
             </div>
 
             {/* Required fields note */}
-            <div style={{ 
-              marginTop: "25px", 
-              textAlign: "center", 
-              color: "#888",
-              fontSize: "14px",
-              fontStyle: "italic"
-            }}>
-              <span style={{ color: "#e74c3c" }}>*</span> Required fields
+            <div className="required-note">
+              <span className="required">*</span> Required fields
             </div>
           </div>
         </div>

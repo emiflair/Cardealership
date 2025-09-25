@@ -14,6 +14,7 @@ export default function Dealer() {
   const [dealer, setDealer] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [unreviewed, setUnreviewed] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const dealer_url = `/djangoapp/dealer/${id}/`;
   const reviews_url = `/djangoapp/reviews/dealer/${id}/`;
@@ -42,12 +43,29 @@ export default function Dealer() {
     } else {
       console.error("reviews fetch failed", data);
     }
+    setLoading(false);
   };
 
   const senti_icon = (sentiment) =>
     sentiment === "positive" ? positive_icon :
     sentiment === "negative" ? negative_icon :
     neutral_icon;
+
+  const getSentimentColor = (sentiment) => {
+    switch(sentiment) {
+      case "positive": return "#22c55e";  
+      case "negative": return "#ef4444";
+      default: return "#f59e0b";
+    }
+  };
+
+  const getSentimentLabel = (sentiment) => {
+    switch(sentiment) {
+      case "positive": return "Positive";
+      case "negative": return "Negative"; 
+      default: return "Neutral";
+    }
+  };
 
   useEffect(() => {
     (async () => {
@@ -57,44 +75,103 @@ export default function Dealer() {
   }, [id]);
 
   return (
-    <div style={{ margin: 20 }}>
+    <div className="dealer-page">
       <Header />
-      <div style={{ marginTop: 10 }}>
-        <h1 style={{ color: "grey" }}>
-          {dealer?.full_name || ""}{" "}
-          {isLoggedIn && (
-            <a href={post_review}>
-              <img
-                src={review_icon}
-                style={{ width: "10%", marginLeft: 10, marginTop: 10 }}
-                alt="Post Review"
-              />
-            </a>
-          )}
-        </h1>
-        {dealer && (
-          <h4 style={{ color: "grey" }}>
-            {dealer.city}, {dealer.address}, Zip - {dealer.zip}, {dealer.state}
-          </h4>
-        )}
-      </div>
-
-      <div className="reviews_panel">
-        {reviews.length === 0 && !unreviewed ? (
-          <span>Loading Reviews…</span>
-        ) : unreviewed ? (
-          <div>No reviews yet!</div>
-        ) : (
-          reviews.map((review, idx) => (
-            <div key={idx} className="review_panel">
-              <img src={senti_icon(review.sentiment)} className="emotion_icon" alt="Sentiment" />
-              <div className="review">{review.review}</div>
-              <div className="reviewer">
-                {review.name} {review.car_make} {review.car_model} {review.car_year}
-              </div>
+      <div className="dealer-container">
+        {/* Dealer Header */}
+        <div className="dealer-header">
+          <div className="dealer-header-content">
+            <div className="dealer-info">
+              <h1 className="dealer-name">
+                {dealer?.full_name || "Loading..."}
+              </h1>
+              {dealer && (
+                <div className="dealer-address">
+                  <span className="address-icon">📍</span>
+                  <span>
+                    {dealer.address}, {dealer.city}, {dealer.state} {dealer.zip}
+                  </span>
+                </div>
+              )}
             </div>
-          ))
-        )}
+            {isLoggedIn && (
+              <div className="review-action">
+                <a href={post_review} className="write-review-btn">
+                  <img src={review_icon} alt="Write Review" />
+                  <span>Write a Review</span>
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Reviews Section */}
+        <div className="reviews-section">
+          <h2 className="reviews-title">
+            Customer Reviews
+            {!loading && reviews.length > 0 && (
+              <span className="reviews-count">({reviews.length})</span>
+            )}
+          </h2>
+
+          <div className="reviews-content">
+            {loading ? (
+              <div className="reviews-loading">
+                <div className="loading-spinner"></div>
+                <span>Loading Reviews...</span>
+              </div>
+            ) : unreviewed ? (
+              <div className="no-reviews">
+                <div className="no-reviews-icon">💭</div>
+                <h3>No reviews yet!</h3>
+                <p>Be the first to share your experience with this dealership.</p>
+                {isLoggedIn && (
+                  <a href={post_review} className="first-review-btn">
+                    Write the First Review
+                  </a>
+                )}
+              </div>
+            ) : (
+              <div className="reviews-grid">
+                {reviews.map((review, idx) => (
+                  <div key={idx} className="review-card">
+                    <div className="review-header">
+                      <div className="reviewer-info">
+                        <div className="reviewer-avatar">
+                          {review.name?.charAt(0)?.toUpperCase() || "A"}
+                        </div>
+                        <div className="reviewer-details">
+                          <div className="reviewer-name">{review.name}</div>
+                          <div className="reviewer-vehicle">
+                            {review.car_year} {review.car_make} {review.car_model}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="sentiment-badge" 
+                           style={{ backgroundColor: getSentimentColor(review.sentiment) }}>
+                        <img src={senti_icon(review.sentiment)} 
+                             className="sentiment-icon" 
+                             alt={getSentimentLabel(review.sentiment)} />
+                        <span>{getSentimentLabel(review.sentiment)}</span>
+                      </div>
+                    </div>
+                    <div className="review-content">
+                      <p>{review.review}</p>
+                    </div>
+                    {review.purchase_date && (
+                      <div className="purchase-info">
+                        <span className="purchase-label">Purchased:</span>
+                        <span className="purchase-date">
+                          {new Date(review.purchase_date).toLocaleDateString()}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

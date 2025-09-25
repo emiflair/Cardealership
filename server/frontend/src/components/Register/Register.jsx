@@ -1,9 +1,8 @@
 import React, { useState } from "react";
+import Header from '../Header/Header';
+import PageLayout from '../Layout/PageLayout';
+import Loading from '../Loading/Loading';
 import "./Register.css";
-import user_icon from "../assets/person.png";
-import email_icon from "../assets/email.png";
-import password_icon from "../assets/password.png";
-import close_icon from "../assets/close.png";
 
 const Register = () => {
   const [userName, setUserName] = useState("");
@@ -11,13 +10,12 @@ const Register = () => {
   const [email, setEmail] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
-
-  const gohome = () => {
-    window.location.href = window.location.origin;
-  };
+  const [isLoading, setIsLoading] = useState(false);
 
   const register = async (e) => {
     e.preventDefault();
+    setIsLoading(true);
+    
     const register_url = `${window.location.origin}/djangoapp/register/`;
 
     try {
@@ -31,66 +29,128 @@ const Register = () => {
 
       if (res.ok && json.status) {
         sessionStorage.setItem("username", json.userName || userName);
-        window.location.href = window.location.origin;
-      } else if (res.status === 409 || json.status === "exists") {
-        alert("That username is already registered.");
+        setTimeout(() => {
+          window.location.href = window.location.origin;
+        }, 1000); // Show success loading for 1 second
       } else {
-        alert(json.detail || "Registration failed. Please try again.");
+        setIsLoading(false);
+        if (res.status === 409 || json.status === "exists") {
+          alert("That username is already registered.");
+        } else {
+          alert(json.detail || "Registration failed. Please try again.");
+        }
       }
     } catch (err) {
+      setIsLoading(false);
       alert("Network error. Please try again.");
     }
   };
 
+  if (isLoading) {
+    return <Loading message="Creating your account..." />;
+  }
+
   return (
-    <div className="register_container" style={{ width: "50%" }}>
-      <div className="header" style={{ display: "flex", flexDirection: "row", justifyContent: "space-between" }}>
-        <span className="text" style={{ flexGrow: "1" }}>SignUp</span>
-        <div style={{ display: "flex", flexDirection: "row", justifySelf: "end", alignSelf: "start" }}>
-          <a href="/" onClick={gohome} style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
-            <img style={{ width: "1cm" }} src={close_icon} alt="X" />
-          </a>
+    <div>
+      <Header />
+      <PageLayout 
+        title="Join Our Community" 
+        subtitle="Create your dealership account to access exclusive features and manage your preferences"
+        className="register-page"
+      >
+        <div className="professional-form">
+          <form onSubmit={register}>
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label" htmlFor="firstName">First Name</label>
+                <input 
+                  type="text" 
+                  id="firstName"
+                  name="first_name" 
+                  placeholder="Enter your first name" 
+                  className="form-input" 
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  required
+                />
+              </div>
+              
+              <div className="form-group">
+                <label className="form-label" htmlFor="lastName">Last Name</label>
+                <input 
+                  type="text" 
+                  id="lastName"
+                  name="last_name" 
+                  placeholder="Enter your last name" 
+                  className="form-input" 
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label" htmlFor="username">Username</label>
+              <input 
+                type="text" 
+                id="username"
+                name="username" 
+                placeholder="Choose a unique username" 
+                className="form-input" 
+                value={userName}
+                onChange={(e) => setUserName(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label" htmlFor="email">Email Address</label>
+              <input 
+                type="email" 
+                id="email"
+                name="email" 
+                placeholder="Enter your email address" 
+                className="form-input" 
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label" htmlFor="password">Password</label>
+              <input 
+                type="password" 
+                id="password"
+                name="password" 
+                placeholder="Create a secure password" 
+                className="form-input" 
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+            
+            <div className="form-actions">
+              <button className="professional-btn" type="submit">
+                Create Account
+              </button>
+              <button 
+                className="professional-btn secondary" 
+                type="button" 
+                onClick={() => window.location.href = "/"}
+              >
+                Cancel
+              </button>
+            </div>
+            
+            <div className="form-footer">
+              <p>Already have an account? <a href="/login" className="register-link">Sign In</a></p>
+            </div>
+          </form>
         </div>
-        <hr />
-      </div>
-
-      <form onSubmit={register}>
-        <div className="inputs">
-          <div className="input">
-            <img src={user_icon} className="img_icon" alt="Username" />
-            <input type="text" name="username" placeholder="Username" className="input_field"
-              onChange={(e) => setUserName(e.target.value)} />
-          </div>
-
-          <div className="input">
-            <img src={user_icon} className="img_icon" alt="First Name" />
-            <input type="text" name="first_name" placeholder="First Name" className="input_field"
-              onChange={(e) => setFirstName(e.target.value)} />
-          </div>
-
-          <div className="input">
-            <img src={user_icon} className="img_icon" alt="Last Name" />
-            <input type="text" name="last_name" placeholder="Last Name" className="input_field"
-              onChange={(e) => setLastName(e.target.value)} />
-          </div>
-
-          <div className="input">
-            <img src={email_icon} className="img_icon" alt="Email" />
-            <input type="email" name="email" placeholder="Email" className="input_field"
-              onChange={(e) => setEmail(e.target.value)} />
-          </div>
-
-          <div className="input">
-            <img src={password_icon} className="img_icon" alt="Password" />
-            <input name="psw" type="password" placeholder="Password" className="input_field"
-              onChange={(e) => setPassword(e.target.value)} />
-          </div>
-        </div>
-
-        <div className="submit_panel">
-          <input className="submit" type="submit" value="Register" />
-        </div>
-      </form>
+      </PageLayout>
     </div>
   );
 };
