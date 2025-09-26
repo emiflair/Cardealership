@@ -1,0 +1,19 @@
+{
+  "files": {
+    "main.css": "/static/css/main.65fea91a.css",
+    "main.js": "/static/js/main.ac857284.js",
+    "static/media/car_dealership.jpg": "/static/media/car_dealership.388b23ef060536b23209.jpg",
+    "static/media/reviewbutton.png": "/static/media/reviewbutton.d450bab8bc6468d9fb28.png",
+    "static/media/negative.png": "/static/media/negative.e7f6df651a8b8e85f293.png",
+    "static/media/positive.png": "/static/media/positive.4aa3d05c6e13ba380a17.png",
+    "static/media/neutral.png": "/static/media/neutral.84adb1c83d738945f381.png",
+    "static/media/reviewicon.png": "/static/media/reviewicon.7d906bac2946fa1dc23d.png",
+    "index.html": "/index.html",
+    "main.65fea91a.css.map": "/static/css/main.65fea91a.css.map",
+    "main.ac857284.js.map": "/static/js/main.ac857284.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.65fea91a.css",
+    "static/js/main.ac857284.js"
+  ]
+}

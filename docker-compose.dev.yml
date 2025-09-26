@@ -1,0 +1,76 @@
+version: "3.9"
+
+services:
+  # MongoDB Database
+  mongo_db:
+    container_name: dealership_mongo_dev
+    image: mongo:6.0
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data_dev:/data/db
+      - ./server/database/data:/docker-entrypoint-initdb.d/data
+    networks:
+      - dealership_network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    environment:
+      - MONGO_INITDB_DATABASE=dealershipsDB
+
+  # Node.js Database API
+  database_api:
+    build:
+      context: ./server/database
+      dockerfile: Dockerfile
+    container_name: dealership_api_dev
+    restart: unless-stopped
+    ports:
+      - "3030:3030"
+    depends_on:
+      mongo_db:
+        condition: service_healthy
+    environment:
+      - MONGO_URL=mongodb://mongo_db:27017/dealershipsDB
+      - PORT=3030
+      - NODE_ENV=development
+    networks:
+      - dealership_network
+    volumes:
+      - ./server/database:/app
+      - /app/node_modules
+
+  # Django Backend
+  django_app:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: dealership_django_dev
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    depends_on:
+      - database_api
+    environment:
+      - DJANGO_SETTINGS_MODULE=djangoproj.settings
+      - DJANGO_SUPERUSER_USERNAME=emifeaustin
+      - DJANGO_SUPERUSER_PASSWORD=dealership123
+      - DJANGO_SUPERUSER_EMAIL=emifeaustin0909@gmail.com
+      - BACKEND_URL=http://database_api:3030
+      - SENT_URL=https://sentianalyzer.1zsxdruquzxr.us-south.codeengine.appdomain.cloud
+      - DEBUG=1
+    networks:
+      - dealership_network
+    volumes:
+      - ./server:/app
+      - ./server/frontend/build:/app/frontend/build
+
+volumes:
+  mongo_data_dev:
+
+networks:
+  dealership_network:
+    driver: bridge

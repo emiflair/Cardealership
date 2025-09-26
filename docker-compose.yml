@@ -1,0 +1,86 @@
+version: "3.9"
+
+services:
+  # MongoDB Database
+  mongo_db:
+    container_name: dealership_mongo
+    image: mongo:6.0
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - dealership_network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    environment:
+      - MONGO_INITDB_DATABASE=dealershipsDB
+
+  # Node.js Database API
+  database_api:
+    build:
+      context: ./server/database
+      dockerfile: Dockerfile
+    container_name: dealership_api
+    restart: always
+    ports:
+      - "3030:3030"
+    depends_on:
+      mongo_db:
+        condition: service_healthy
+    environment:
+      - MONGO_URL=mongodb://mongo_db:27017/dealershipsDB
+      - PORT=3030
+    networks:
+      - dealership_network
+    volumes:
+      - ./server/database/data:/app/data
+
+  # React Frontend (Build stage)
+  frontend_build:
+    build:
+      context: ./server/frontend
+      dockerfile: Dockerfile.frontend
+    container_name: dealership_frontend_build
+    volumes:
+      - frontend_build:/app/build
+    command: ["npm", "run", "build"]
+    networks:
+      - dealership_network
+
+  # Django Backend
+  django_app:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: dealership_django
+    restart: always
+    ports:
+      - "8000:8000"
+    depends_on:
+      - database_api
+      - frontend_build
+    environment:
+      - DJANGO_SETTINGS_MODULE=djangoproj.settings
+      - DJANGO_SUPERUSER_USERNAME=emifeaustin
+      - DJANGO_SUPERUSER_PASSWORD=dealership123
+      - DJANGO_SUPERUSER_EMAIL=emifeaustin0909@gmail.com
+      - BACKEND_URL=http://database_api:3030
+      - SENT_URL=https://sentianalyzer.1zsxdruquzxr.us-south.codeengine.appdomain.cloud
+    networks:
+      - dealership_network
+    volumes:
+      - frontend_build:/app/frontend/build
+      - ./server/static:/app/static
+
+volumes:
+  mongo_data:
+  frontend_build:
+
+networks:
+  dealership_network:
+    driver: bridge
