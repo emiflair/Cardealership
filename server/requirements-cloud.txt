@@ -2,7 +2,7 @@
 # Specific versions to avoid conflicts
 
 Django==4.2.24
-djangorestframework==3.14.0
+djangorestframework==3.16.1
 requests==2.31.0
 Pillow==10.0.0
 gunicorn==21.2.0
